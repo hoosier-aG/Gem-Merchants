@@ -273,7 +273,8 @@ var S={base:'',token:'',user:null,friends:[],games:[],gamesLoaded:false,tab:'gam
 (function(){
  var def=/^https?:$/.test(location.protocol)?location.origin:'';
  if(!def||/\.github\.io$/i.test(location.hostname))def='https://debian.tail559a1e.ts.net'; // GitHub Pages / saved file → your server
- S.base=(LS.get('gm_server')||def).replace(/\/+$/,'');
+ LS.del('gm_server');
+ S.base=def.replace(/\/+$/,'');
  var a=null;try{a=JSON.parse(LS.get('gm_auth')||'null')}catch(e){}
  if(a&&a.token&&a.base===S.base){S.token=a.token;S.user=a.user}
  try{S.pending=JSON.parse(LS.get('gm_pending')||'null')}catch(e){}
@@ -375,14 +376,8 @@ function renderAuth(mode){
  '<div id="autherr" class="err"></div>'+
  '<button class="btn gold wide" data-act="doauth">'+(reg?'Create account':'Sign in')+'</button>'+
  '<button class="lnk" data-act="'+(reg?'tologin':'toreg')+'">'+(reg?'I already have an account':'New here? Create an account')+'</button>'+
- '<div class="srv">Server: <code>'+esc(S.base||'(not set)')+'</code> <span id="pingst"></span> <button class="lnk" data-act="chsrv">change</button></div></div></div>';
- if(!S.base)setTimeout(function(){changeServer()},50);else pingServer().then(function(){if(reg&&S.ping&&S.ping.inviteRequired){var w=$('#invw');if(w)w.style.display=''}});
-}
-function changeServer(){
- var v=prompt('Server address (example: https://gems.example.com)',S.base||'https://');
- if(v==null)return;
- v=v.trim().replace(/\/+$/,'');if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
- S.base=v;LS.set('gm_server',v);renderAuth(S.authMode);
+ '<div class="srv"><span id="pingst"></span></div></div></div>';
+ if(S.base)pingServer().then(function(){if(reg&&S.ping&&S.ping.inviteRequired){var w=$('#invw');if(w)w.style.display=''}});
 }
 async function doAuth(){
  var u=$('#au').value.trim(),p=$('#ap').value,reg=S.authMode==='register',err=$('#autherr');
@@ -643,7 +638,7 @@ async function removeGame(id,active){
 
 /* ============ account sheet ============ */
 function acctSheet(){
- sheet('<h2>👤 '+esc(S.user.username)+'</h2><p class="mut">Server: '+esc(S.base)+'</p>'+
+ sheet('<h2>👤 '+esc(S.user.username)+'</h2>'+
  (window.Notification&&Notification.permission==='default'?'<button class="btn wide" data-act="notif">🔔 Alert me when it’s my turn</button>':'')+
  '<button class="btn wide" data-act="chpw">Change password</button><button class="btn wide danger" data-act="signout">Sign out</button>');
 }
@@ -663,7 +658,6 @@ document.addEventListener('click',function(e){
   case 'closesheet':closeSheet();break;
   case 'toreg':renderAuth('register');break;
   case 'tologin':renderAuth('login');break;
-  case 'chsrv':changeServer();break;
   case 'doauth':doAuth();break;
   case 'acct':acctSheet();break;
   case 'signout':signOut();break;
