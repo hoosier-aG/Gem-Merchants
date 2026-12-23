@@ -238,6 +238,17 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
 #menu .orn:not(.fornm){animation:gmDia 3.2s ease-in-out infinite}
 @keyframes gmDia{0%,100%{opacity:.55;text-shadow:none}50%{opacity:1;text-shadow:0 0 10px rgba(232,192,104,.9)}}
 @media (prefers-reduced-motion:reduce){#acct .btn.gold,#acct .btn.gold::after,#menu .orn:not(.fornm){animation:none}}
+
+/* merged top bar: game controls live in the outer bar, status gets the room */
+#gname{display:none}
+#bar{gap:6px}
+#bar #gchip{flex:1 1 0;min-width:0;margin:0;white-space:normal;text-align:left;font-size:12px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#bar #gchip.mine{flex:0 1 auto;display:inline-block;margin-right:auto;white-space:nowrap}
+#bar #gcode{font:700 11px Georgia,serif;font-style:normal;letter-spacing:1.5px;color:#f8e3a0;background:rgba(0,0,0,.3);border:1px solid rgba(232,192,104,.4);border-radius:6px;padding:2px 6px;white-space:nowrap}
+#bar button{padding:4px 9px;font-size:12.5px;line-height:1.2}
+#bar #grules,#bar #gmore{min-width:30px;padding:4px 0}
+#bar .thm{margin-left:0!important}
+#bar #gmore{margin-left:0}
 </style></head><body>
 <div id="menu">
  <button class="thm" type="button" aria-label="Toggle dark mode"></button>
@@ -292,7 +303,7 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
 <div id="toast"></div>
 
 <div id="game">
- <div id="bar"><button id="back">← Back</button><span id="gname"></span><em id="gchip"></em><button id="gmore" style="display:none" title="Game options">⋯</button><button class="thm" type="button" aria-label="Toggle dark mode"></button></div>
+ <div id="bar"><button id="back">← Back</button><span id="gname"></span><em id="gchip"></em><i id="gcode" style="display:none"></i><button id="glay" style="display:none" title="Switch between full-size and fit-to-screen layout"></button><button id="grules" style="display:none" title="Rules">?</button><button id="gnew" style="display:none">New</button><button id="gmore" style="display:none" title="Game options">⋯</button><button class="thm" type="button" aria-label="Toggle dark mode"></button></div>
  <div id="gwrap"><div id="gload">Loading game…</div></div>
 </div>
 
@@ -381,13 +392,30 @@ function BRIDGE(TYPE){
  });
  post({t:'ready'});
 }
+function HDRSYNC(){
+ var last='';
+ function q(s){return document.querySelector(s)}
+ function sync(){
+  var h=q('header'),m={gm:1,t:'hdr',on:!!h};
+  if(h){var l=h.querySelector('.laybtn'),n=h.querySelector('[data-a="new"]'),v=h.querySelector('.ver');
+   m.lay=l?(getComputedStyle(l,'::after').content||'').replace(/^["']|["']$/g,'')||l.textContent.trim():'';m.rules=!!h.querySelector('[data-a="rules"]');
+   m.hasNew=!!n&&getComputedStyle(n).display!=='none';m.code=v?v.textContent.trim():''}
+  var j=JSON.stringify(m);if(j===last)return;last=j;parent.postMessage(m,'*')}
+ var pend=0;
+ new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;sync()},30)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+ addEventListener('message',function(e){
+  var m=e.data;if(!m||!m.gm||m.t!=='cmd'||e.source!==parent)return;
+  var h=q('header');if(!h)return;
+  var b=m.a==='lay'?h.querySelector('.laybtn'):h.querySelector('[data-a="'+m.a+'"]');
+  if(b)b.click()});
+ sync()}
 function withBridge(html,type,async){
  if(async){
   html=html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/peerjs[^"]*"><\/script>/,'');
   html=html.replace(/<script>window\.Peer\|\|document\.write\([^\n]*?<\\\/script>'\)<\/script>/,'');
  }
  html=html.split('location.reload()').join("parent.postMessage({gm:1,t:'reload'},'*')");
- var tag='<script>('+BRIDGE.toString()+')('+JSON.stringify(type)+');<\/script>';
+ var tag='<style>header{position:absolute!important;left:-9999px;top:0;width:1px!important;height:1px!important;overflow:hidden;opacity:0;pointer-events:none}</style><script>('+BRIDGE.toString()+')('+JSON.stringify(type)+');<\/script><script>('+HDRSYNC.toString()+')();<\/script>';
  var i=html.lastIndexOf('</body>');
  return i<0?html+tag:html.slice(0,i)+tag+html.slice(i);
 }
@@ -468,7 +496,7 @@ window.addEventListener('popstate',function(){
 
 /* ============ quick play (original local / room-code games) ============ */
 var frame=null;
-function unmountFrame(){if(frame){try{frame.remove()}catch(e){}frame=null}}
+function unmountFrame(){try{hideHdr()}catch(e){}if(frame){try{frame.remove()}catch(e){}frame=null}}
 function mountFrame(html){
  unmountFrame();
  var f=document.createElement('iframe');
@@ -700,8 +728,18 @@ function sendLoad(){
  var o=S.open;if(!o||!frame||!frame.contentWindow)return;
  frame.contentWindow.postMessage({gm:1,t:'load',state:o.state,seat:o.meta.mySeat,ro:o.meta.status!=='active'},'*');
 }
+function hideHdr(){['glay','grules','gnew','gcode'].forEach(function(i){$('#'+i).style.display='none'})}
+function applyHdr(m){
+ var on=m.on&&(S.view==='game');
+ $('#glay').style.display=on&&m.lay?'':'none';$('#glay').textContent=m.lay||'';
+ $('#grules').style.display=on&&m.rules?'':'none';
+ $('#gnew').style.display=on&&m.hasNew&&S.mode==='local'?'':'none';
+ $('#gcode').style.display=on&&m.code?'':'none';$('#gcode').textContent=m.code||'';
+}
+['glay:lay','grules:rules','gnew:new'].forEach(function(p){p=p.split(':');$('#'+p[0]).addEventListener('click',function(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({gm:1,t:'cmd',a:p[1]},'*')})});
 window.addEventListener('message',function(e){
  var m=e.data;if(!m||!m.gm||!frame||e.source!==frame.contentWindow)return;
+ if(m.t==='hdr'){applyHdr(m);return}
  if(m.t==='reload'&&S.mode==='local'&&S.localId){$('#gload').style.display='flex';mountFrame(withBridge(GAMES[S.localId].html,S.localId,false));return}
  if(S.mode!=='async'||!S.open)return;
  if(m.t==='ready')sendLoad();
