@@ -229,6 +229,15 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
 .qlink:active{transform:translateX(-50%) translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
 #sheet .gcard{margin:0 0 12px}
 #sheet .qsub{margin:-4px 0 14px;font-size:13px;opacity:.8}
+
+/* gentle pull toward the main button: breathing halo, slow light sweep, glowing title diamond */
+#acct .btn.gold{position:relative;overflow:hidden;animation:gmHalo 3.2s ease-in-out infinite}
+#acct .btn.gold::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:gmSweep 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes gmHalo{0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 0 rgba(232,192,104,0)}50%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px 3px rgba(232,192,104,.45)}}
+@keyframes gmSweep{0%,55%{left:-60%}100%{left:130%}}
+#menu .orn:not(.fornm){animation:gmDia 3.2s ease-in-out infinite}
+@keyframes gmDia{0%,100%{opacity:.55;text-shadow:none}50%{opacity:1;text-shadow:0 0 10px rgba(232,192,104,.9)}}
+@media (prefers-reduced-motion:reduce){#acct .btn.gold,#acct .btn.gold::after,#menu .orn:not(.fornm){animation:none}}
 </style></head><body>
 <div id="menu">
  <button class="thm" type="button" aria-label="Toggle dark mode"></button>
@@ -273,7 +282,7 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
   <h1>Gem Merchants</h1>
   <div class="orn">◆</div>
   <div id="acct"></div>
-  <div class="foot fornm" aria-hidden="true"><svg viewBox="0 0 220 24" width="220" height="24"><defs><linearGradient id="og" x1="0" x2="1"><stop offset="0" stop-color="#e8c068" stop-opacity="0"/><stop offset="1" stop-color="#e8c068"/></linearGradient><linearGradient id="og2" x1="1" x2="0"><stop offset="0" stop-color="#e8c068" stop-opacity="0"/><stop offset="1" stop-color="#e8c068"/></linearGradient></defs><rect x="6" y="11.5" width="78" height="1" fill="url(#og)"/><rect x="136" y="11.5" width="78" height="1" fill="url(#og2)"/><path d="M110 3l8 9-8 9-8-9z" fill="#e8c068"/><path d="M110 7l4.5 5-4.5 5-4.5-5z" fill="#3a2a10" opacity=".55"/><path d="M93 12l4-4.5 4 4.5-4 4.5z" fill="#c9484f"/><path d="M119 12l4-4.5 4 4.5-4 4.5z" fill="#3f9d6a"/></svg></div>
+  <div class="foot fornm" aria-hidden="true"><svg viewBox="0 0 220 34" width="220" height="34"><defs><linearGradient id="og" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#e8c068" stop-opacity="0"/><stop offset="1" stop-color="#e8c068"/></linearGradient><linearGradient id="og2" gradientUnits="userSpaceOnUse" x1="212" y1="0" x2="120" y2="0"><stop offset="0" stop-color="#e8c068" stop-opacity="0"/><stop offset="1" stop-color="#e8c068"/></linearGradient></defs><path d="M8 31L100 11" stroke="url(#og)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M212 31L120 11" stroke="url(#og2)" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M110 2l8 9-8 9-8-9z" fill="#e8c068"/><path d="M110 6l4.5 5-4.5 5-4.5-5z" fill="#3a2a10" opacity=".55"/><path d="M78 21l3.6-4 3.6 4-3.6 4z" fill="#c9484f"/><path d="M134.8 21l3.6-4 3.6 4-3.6 4z" fill="#3f9d6a"/></svg></div>
  </div>
 <button class="qlink" data-act="quick" type="button">Legacy Collection / Pass n’ Play</button>
 </div>
