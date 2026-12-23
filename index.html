@@ -223,6 +223,12 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
 #bar .thm:has(+#gmore:not([style*="none"])){margin-left:auto}
 .hub-top .hr{display:flex;gap:8px;align-items:center;min-width:44px;justify-content:flex-end}
 .hub-top .thm{width:34px;height:34px;min-width:34px;padding:0;font-size:15px}
+
+/* tucked-away classic games */
+.qlink{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);white-space:nowrap;background:linear-gradient(180deg,rgba(255,240,200,.16),rgba(255,240,200,.07));border:1px solid rgba(232,192,104,.6);border-radius:999px;padding:4px 12px;font:600 10px system-ui,sans-serif;letter-spacing:.5px;color:#f1deaa;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);cursor:pointer;text-decoration:none}
+.qlink:active{transform:translateX(-50%) translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+#sheet .gcard{margin:0 0 12px}
+#sheet .qsub{margin:-4px 0 14px;font-size:13px;opacity:.8}
 </style></head><body>
 <div id="menu">
  <button class="thm" type="button" aria-label="Toggle dark mode"></button>
@@ -267,21 +273,9 @@ html[data-theme="dark"] .thm{color:#f3dc9c;background:linear-gradient(180deg,#6a
   <h1>Gem Merchants</h1>
   <div class="orn">◆</div>
   <div id="acct"></div>
-  <p class="sub">Quick play · this device or room code</p>
-
-  <button class="gcard" data-g="online">
-   <svg viewBox="0 0 74 74"><use href="#gem" x="4" y="26" width="34" height="31" style="color:#e5484d"/><use href="#gem" x="26" y="8" width="38" height="34" style="color:#3b82f6"/><use href="#gem" x="30" y="40" width="34" height="31" style="color:#22a55b"/></svg>
-   <div><b>Gem Merchants</b><span>2–4 players · play online with a room code, or pass-and-play on one device</span></div>
-   <i class="go">›</i>
-  </button>
-
-  <button class="gcard" data-g="duel">
-   <svg viewBox="0 0 74 74"><use href="#gem" x="2" y="12" width="36" height="32" style="color:#3b82f6"/><use href="#gem" x="36" y="30" width="36" height="32" style="color:#e5484d"/><path d="M37 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e8c068"/></svg>
-   <div><b>Gem Merchants Duel</b><span>2 players · head-to-head on the gem board with scrolls and royals</span></div>
-   <i class="go">›</i>
-  </button>
   <div class="foot">Gem Merchants Collection</div>
  </div>
+<button class="qlink" data-act="quick" type="button">Legacy Collection / Pass n’ Play</button>
 </div>
 
 <div id="hub"></div>
@@ -438,6 +432,7 @@ function renderMenu(){
  if(!S.token){a.innerHTML='<button class="btn gold wide" data-act="openhub">👥 Play with friends<small>Sign in for turn-based games that wait for you</small></button>'}
  else{var n=myTurnCount();a.innerHTML='<button class="btn gold wide" data-act="openhub">👥 Turn-based games'+(n?'<span class="badge">'+n+'</span>':'')+'<small>Signed in as '+esc(S.user.username)+(n?' · '+n+' waiting for your move':'')+'</small></button>'}
 }
+var QUICK_HTML='<h2>Legacy Collection / Pass n’ Play</h2><p class="qsub">No account needed &mdash; play on this device or with a room code.</p><button class="gcard" data-g="online"><svg viewBox="0 0 74 74"><use href="#gem" x="4" y="26" width="34" height="31" style="color:#e5484d"/><use href="#gem" x="26" y="8" width="38" height="34" style="color:#3b82f6"/><use href="#gem" x="30" y="40" width="34" height="31" style="color:#22a55b"/></svg><div><b>Gem Merchants</b><span>2–4 players · play online with a room code, or pass-and-play on one device</span></div><i class="go">›</i></button><button class="gcard" data-g="duel"><svg viewBox="0 0 74 74"><use href="#gem" x="2" y="12" width="36" height="32" style="color:#3b82f6"/><use href="#gem" x="36" y="30" width="36" height="32" style="color:#e5484d"/><path d="M37 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e8c068"/></svg><div><b>Gem Merchants Duel</b><span>2 players · head-to-head on the gem board with scrolls and royals</span></div><i class="go">›</i></button>';
 function openHub(){
  setView('hub');pushH('hub');
  if(!S.token){renderAuth(S.authMode)}
@@ -773,11 +768,12 @@ function pwSheet(){
 /* ============ click routing ============ */
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-act],[data-tab],[data-g]');if(!t)return;
- if(t.dataset.g){launchLocal(t.dataset.g);return}
+ if(t.dataset.g){closeSheet();launchLocal(t.dataset.g);return}
  if(t.dataset.tab){S.tab=t.dataset.tab;paintHub();return}
  var a=t.dataset.act,id=t.dataset.id;
  switch(a){
   case 'openhub':openHub();break;
+  case 'quick':sheet(QUICK_HTML);break;
   case 'hubback':navBack(false);break;
   case 'closesheet':closeSheet();break;
   case 'toreg':renderAuth('register');break;
