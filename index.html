@@ -396,7 +396,7 @@ function HDRSYNC(){
  var last='';
  function q(s){return document.querySelector(s)}
  function sync(){
-  var h=q('header'),m={gm:1,t:'hdr',on:!!h};
+  var h=q('header'),m={gm:1,t:'hdr',on:!!h,rulesOpen:!!q('[data-a="closerules"]')};
   if(h){var l=h.querySelector('.laybtn'),n=h.querySelector('[data-a="new"]'),v=h.querySelector('.ver');
    m.lay=l?(getComputedStyle(l,'::after').content||'').replace(/^["']|["']$/g,'')||l.textContent.trim():'';m.rules=!!h.querySelector('[data-a="rules"]');
    m.hasNew=!!n&&getComputedStyle(n).display!=='none';m.code=v?v.textContent.trim():''}
@@ -405,6 +405,7 @@ function HDRSYNC(){
  new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;sync()},30)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
  addEventListener('message',function(e){
   var m=e.data;if(!m||!m.gm||m.t!=='cmd'||e.source!==parent)return;
+  if(m.a==='closerules'){var cb=q('[data-a="closerules"]');if(cb)cb.click();return}
   var h=q('header');if(!h)return;
   var b=m.a==='lay'?h.querySelector('.laybtn'):h.querySelector('[data-a="'+m.a+'"]');
   if(b)b.click()});
@@ -477,6 +478,7 @@ function openHub(){
 }
 var popSkip=0;
 function navBack(fromPop){
+ if(S.view==='game'&&S.rulesOpen&&frame&&frame.contentWindow&&!$('#sheet').classList.contains('on')){frame.contentWindow.postMessage({gm:1,t:'cmd',a:'closerules'},'*');setRules(false);if(fromPop)pushH('game');return}
  if($('#sheet').classList.contains('on')){closeSheet();if(fromPop)pushH(S.view);return}
  var from=S.view;
  if(from==='game'&&S.mode==='local'){
@@ -728,8 +730,10 @@ function sendLoad(){
  var o=S.open;if(!o||!frame||!frame.contentWindow)return;
  frame.contentWindow.postMessage({gm:1,t:'load',state:o.state,seat:o.meta.mySeat,ro:o.meta.status!=='active'},'*');
 }
-function hideHdr(){['glay','grules','gnew','gcode'].forEach(function(i){$('#'+i).style.display='none'})}
+function setRules(v){S.rulesOpen=!!v;var b=$('#back');if(b)b.textContent=v?'← Game':'← Back'}
+function hideHdr(){setRules(false);['glay','grules','gnew','gcode'].forEach(function(i){$('#'+i).style.display='none'})}
 function applyHdr(m){
+ setRules(m.rulesOpen&&S.view==='game');
  var on=m.on&&(S.view==='game');
  $('#glay').style.display=on&&m.lay?'':'none';$('#glay').textContent=m.lay||'';
  $('#grules').style.display=on&&m.rules?'':'none';
